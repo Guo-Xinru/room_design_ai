@@ -12,3 +12,4 @@ class DesignResponse(BaseModel):
     layout_suggestions: str
     image_prompt: str
     response_text: str
+    image_result: str | None = None

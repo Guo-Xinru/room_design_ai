@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f0ebe3;
+  --bg-surface: #faf7f2;
+  --bg-muted: #f5f0e8;
+  --bg-input: #ffffff;
+  --bg-hover: #eff5ed;
+  --border: #e8e0d4;
+  --border-input: #e0d5c5;
+  --green: #5a7a52;
+  --green-dark: #4a6844;
+  --green-light: #e8f0e4;
+  --green-text: #2e4a28;
+  --green-border: #c8dcc4;
+  --wood: #a0896e;
+  --text-primary: #2c2416;
+  --text-secondary: #8a7d6b;
+  --text-muted: #b0a090;
+  --text-placeholder: #c0b09a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+}

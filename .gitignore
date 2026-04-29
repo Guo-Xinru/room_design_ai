@@ -7,8 +7,13 @@ wheels/
 *.egg-info
 *.pyc
 .chroma/
+frontend/public/furniture_images.json
 *.png
 *.jpg
 # Virtual environments
 .venv
 .env
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/.next/

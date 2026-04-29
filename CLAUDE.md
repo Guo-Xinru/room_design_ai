@@ -57,7 +57,46 @@ RAG-based furniture recommendations, and image generation.
 
 ## Current Phase
 
-Phase 1: Core conversation only (no RAG, no image gen yet)
+Phase 1 complete. Phase 2 (image generation) is next.
+
+### Progress
+
+| Module | File | Status |
+|---|---|---|
+| Claude client wrapper | `backend/chatcore/claude.py` | Done |
+| Pydantic schemas | `backend/chatcore/schemas.py` | Done |
+| Multi-turn conversation + auto history compression | `backend/chatcore/conversation.py` | Done |
+| FastAPI app + multi-session management | `main.py` | Done |
+| Image generation | `backend/image_gen.py` | Pending (Phase 2) |
+| Frontend | `frontend/` | Pending |
+
+### API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | Liveness check |
+| `POST` | `/chat` | Send a message, returns `DesignResponse` |
+| `DELETE` | `/chat/{session_id}` | Clear conversation history for a session |
+
+#### POST /chat request body
+
+```json
+{
+  "message": "I have a 10m² bedroom, modern minimalist style",
+  "session_id": "user-alice"
+}
+```
+
+#### POST /chat response shape
+
+```json
+{
+  "furniture_recommendations": [{"name": "...", "description": "...", "reason": "..."}],
+  "layout_suggestions": "...",
+  "image_prompt": "...",
+  "response_text": "..."
+}
+```
 
 ## Tech Stack
 
@@ -77,7 +116,9 @@ Claude must return structured JSON with:
 
 ## Conversation History Strategy
 
-Support both full history and summary compression (configurable)
+Auto compression: when `len(messages) >= compression_threshold` (default 10, ~5 turns), the full history is summarized by Claude and replaced with a 2-message context. Threshold is configurable via `ConversationService(claude, compression_threshold=N)`.
+
+Session management: in-memory `dict[str, ConversationService]` keyed by `session_id`. Resets on server restart (Redis for persistence later).
 
 ## Key Decisions
 
