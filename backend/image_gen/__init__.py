@@ -5,7 +5,7 @@ from .gpt_gen import GPTImageGenerator
 
 
 def get_image_generator():
-    backend = os.getenv("IMAGE_BACKEND", "claude")
+    backend = os.getenv("IMAGE_BACKEND", "gpt")
     if backend == "gpt":
         return GPTImageGenerator()
     return ClaudeImageGenerator()

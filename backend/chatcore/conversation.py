@@ -57,6 +57,7 @@ class ConversationService:
         self.claude.add_assistant_message(self.messages, response)
 
         text = self.claude.text_from_message(response)
+        text = self._strip_fences(text)
 
         if len(self.messages) >= self.compression_threshold:
             self._compress()
@@ -80,10 +81,32 @@ class ConversationService:
             {"role": "assistant", "content": "Understood, continuing our design consultation from the summary."},
         ]
 
+    def _strip_fences(self, text: str) -> str:
+        text = text.strip()
+        if text.startswith("```"):
+            text = text.split("\n", 1)[-1]
+            text = text.rsplit("```", 1)[0]
+        return text.strip()
+
     def _extract_text(self, content) -> str:
         if isinstance(content, str):
             return content
         return "\n".join(block.text for block in content if block.type == "text")
+
+    def add_image_result(self, furniture_name: str, image_prompt: str) -> None:
+        self.messages.extend([
+            {
+                "role": "user",
+                "content": (
+                    f"[Room preview image generated for '{furniture_name}'. "
+                    f"Scene: {image_prompt[:200]}]"
+                ),
+            },
+            {
+                "role": "assistant",
+                "content": "The room preview image has been generated and added to our design context.",
+            },
+        ])
 
     def clear(self):
         self.messages = []

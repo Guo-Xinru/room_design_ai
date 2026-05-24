@@ -19,9 +19,8 @@ export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [sessionId] = useState(() => crypto.randomUUID())
-  const [imageHistory, setImageHistory] = useState<string[]>([])
 
-  async function sendMessage(text: string, generateImage = false) {
+  async function sendMessage(text: string) {
     const userMsg: Message = { role: 'user', content: text }
     setMessages(prev => [...prev, userMsg])
     setIsLoading(true)
@@ -30,7 +29,6 @@ export function useChat() {
       const { data } = await axios.post<DesignResponse>(`${API}/chat`, {
         message: text,
         session_id: sessionId,
-        generate_image: generateImage,
       })
 
       const aiMsg: Message = {
@@ -39,11 +37,6 @@ export function useChat() {
         designResponse: data,
       }
       setMessages(prev => [...prev, aiMsg])
-
-      if (data.image_result) {
-        setImageHistory(prev => [...prev, data.image_result!])
-      }
-
       return data
     } catch (err) {
       const errMsg: Message = {
@@ -59,8 +52,12 @@ export function useChat() {
   async function clearSession() {
     await axios.delete(`${API}/chat/${sessionId}`)
     setMessages([])
-    setImageHistory([])
   }
 
-  return { messages, isLoading, sessionId, imageHistory, sendMessage, clearSession }
+  function addLocalMessage(content: string) {
+    const msg: Message = { role: 'ai', content }
+    setMessages(prev => [...prev, msg])
+  }
+
+  return { messages, isLoading, sessionId, sendMessage, addLocalMessage, clearSession }
 }

@@ -1,13 +1,7 @@
 export interface FurnitureItem {
   name: string
-  category: string
-  price: number
-  short_description: string
-  link?: string
-  depth?: number
-  height?: number
-  width?: number
-  relevance_score?: number
+  description: string
+  reason: string
 }
 
 export interface DesignResponse {

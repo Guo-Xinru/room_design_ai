@@ -61,15 +61,4 @@ Open `http://localhost:3000`
 ```
 
 
-## Roadmap
-
-- [x] Multi-turn conversation with history compression
-- [x] Next.js frontend with chat + image panel
-- [x] RAG pipeline (ChromaDB index + semantic retrieval)
-- [x] Pluggable image generation backend
-- [ ] Ship RAG + image generation end-to-end
-- [ ] GPT Image 2 integration
-- [ ] Redis session persistence
-- [ ] RAG product filtering by price / category
-- [ ] Mobile layout
 

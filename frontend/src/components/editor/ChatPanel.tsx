@@ -1,16 +1,18 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Message } from '@/types'
+import ReactMarkdown from 'react-markdown'
+import { FurnitureItem, Message } from '@/types'
 import FurnitureCard from './FurnitureCard'
 
 interface Props {
   messages: Message[]
   isLoading: boolean
   onSend: (text: string) => void
+  onAddFurniture: (item: FurnitureItem, imagePrompt: string) => void
 }
 
-export default function ChatPanel({ messages, isLoading, onSend }: Props) {
+export default function ChatPanel({ messages, isLoading, onSend, onAddFurniture }: Props) {
   const [input, setInput] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -38,10 +40,7 @@ export default function ChatPanel({ messages, isLoading, onSend }: Props) {
       style={{ background: 'var(--bg-surface)', borderLeft: '1px solid var(--border)' }}
     >
       {/* Header */}
-      <div
-        className="px-5 py-4 border-b"
-        style={{ borderColor: 'var(--border)' }}
-      >
+      <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
         <h2 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
           Design Assistant
         </h2>
@@ -60,15 +59,43 @@ export default function ChatPanel({ messages, isLoading, onSend }: Props) {
                 borderRadius: msg.role === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
               }}
             >
-              {msg.content}
+              {msg.role === 'ai' ? (
+                <ReactMarkdown
+                  components={{
+                    p: ({ children }) => <p className="mb-1 last:mb-0">{children}</p>,
+                    strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+                    em: ({ children }) => <em className="italic">{children}</em>,
+                    ul: ({ children }) => <ul className="list-disc pl-4 mb-1">{children}</ul>,
+                    ol: ({ children }) => <ol className="list-decimal pl-4 mb-1">{children}</ol>,
+                    li: ({ children }) => <li className="mb-0.5">{children}</li>,
+                    h1: ({ children }) => <h1 className="font-bold text-base mb-1">{children}</h1>,
+                    h2: ({ children }) => <h2 className="font-bold mb-1">{children}</h2>,
+                    h3: ({ children }) => <h3 className="font-semibold mb-1">{children}</h3>,
+                    code: ({ children }) => (
+                      <code className="px-1 rounded text-xs" style={{ background: 'var(--bg-muted)' }}>
+                        {children}
+                      </code>
+                    ),
+                  }}
+                >
+                  {msg.content}
+                </ReactMarkdown>
+              ) : (
+                msg.content
+              )}
             </div>
 
-            {/* Furniture cards after AI message */}
+            {/* Furniture cards */}
             {msg.role === 'ai' && (msg.designResponse?.furniture_recommendations?.length ?? 0) > 0 && (
               <div className="w-full overflow-x-auto pb-1">
                 <div className="flex gap-3">
                   {msg.designResponse!.furniture_recommendations.map((item, j) => (
-                    <FurnitureCard key={j} item={item} />
+                    <FurnitureCard
+                      key={j}
+                      item={item}
+                      onAdd={() => onAddFurniture(item, msg.designResponse!.image_prompt)}
+                      isLoading={isLoading}
+                    />
                   ))}
                 </div>
               </div>
@@ -95,10 +122,7 @@ export default function ChatPanel({ messages, isLoading, onSend }: Props) {
       </div>
 
       {/* Input */}
-      <div
-        className="px-4 py-3 border-t flex gap-2 items-end"
-        style={{ borderColor: 'var(--border)' }}
-      >
+      <div className="px-4 py-3 border-t flex gap-2 items-end" style={{ borderColor: 'var(--border)' }}>
         <textarea
           value={input}
           onChange={e => setInput(e.target.value)}
