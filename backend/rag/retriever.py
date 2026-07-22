@@ -1,16 +1,28 @@
+import os
 import re
 
 import chromadb
 from rank_bm25 import BM25Okapi
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 MODEL_NAME = "all-MiniLM-L6-v2"
+RERANK_MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 CHROMA_PATH = ".chroma"
 COLLECTION_NAME = "furniture"
 
-# Candidate pool pulled from each retrieval path before RRF fusion picks the
-# final n_results. Wider than any realistic n_results so fusion has enough
-# candidates from both sides to actually re-rank.
+# Environment variable to opt into reranking. Defaults to disabled: eval
+# showed the general-purpose ms-marco cross-encoder regresses constrained
+# query precision (Recall@5 1.000 -> 0.875) by ranking accessory/hardware
+# items above the actual price-qualifying products, on top of a ~7x latency
+# increase — see README's RAG Evaluation section. Set to one of the "on"
+# markers below to enable it anyway (e.g. for further tuning or A/B testing).
+RERANK_ENV_VAR = "RAG_RERANK_ENABLED"
+_RERANK_ON_VALUES = {"1", "true", "yes", "on"}
+
+# Candidate pool pulled from each retrieval path before RRF fusion, and also
+# the size of the fused candidate list handed to the cross-encoder for
+# reranking. Wider than any realistic n_results so both fusion and reranking
+# have enough candidates from both sides to actually re-rank.
 CANDIDATE_POOL_SIZE = 20
 
 # Standard Reciprocal Rank Fusion constant (score = sum(1 / (k + rank))).
@@ -32,17 +44,28 @@ def _tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 
 
+def _rerank_enabled_by_default() -> bool:
+    value = os.environ.get(RERANK_ENV_VAR)
+    return value.strip().lower() in _RERANK_ON_VALUES if value is not None else False
+
+
 class FurnitureRetriever:
-    def __init__(self):
+    def __init__(self, enable_rerank: bool | None = None):
         client = chromadb.PersistentClient(path=CHROMA_PATH)
         self._collection = client.get_collection(COLLECTION_NAME)
         self._model = SentenceTransformer(MODEL_NAME)
 
+        self._rerank_enabled = enable_rerank if enable_rerank is not None else _rerank_enabled_by_default()
+        self._cross_encoder = CrossEncoder(RERANK_MODEL_NAME) if self._rerank_enabled else None
+
         # BM25 needs the whole corpus in memory up front; built once here and
-        # reused across searches instead of rebuilding it per query.
+        # reused across searches instead of rebuilding it per query. The same
+        # document text also backs the cross-encoder rerank step below, so
+        # dense embeddings, BM25, and reranking all score the same chunk text.
         corpus = self._collection.get(include=["documents", "metadatas"])
         self._corpus_ids: list[str] = corpus["ids"]
         self._corpus_metadatas: list[dict] = corpus["metadatas"]
+        self._corpus_text_by_id: dict[str, str] = dict(zip(corpus["ids"], corpus["documents"]))
         self._bm25 = BM25Okapi([_tokenize(doc) for doc in corpus["documents"]])
 
     def _dense_ranks(self, embedding: list[float], where: dict | None) -> tuple[dict[str, int], dict[str, dict]]:
@@ -70,6 +93,11 @@ class FurnitureRetriever:
         metadata_by_id = {self._corpus_ids[i]: self._corpus_metadatas[i] for i in top_indices}
         return ranks, metadata_by_id
 
+    def _rerank(self, query: str, candidate_ids: list[str]) -> list[tuple[str, float]]:
+        pairs = [(query, self._corpus_text_by_id[item_id]) for item_id in candidate_ids]
+        scores = self._cross_encoder.predict(pairs)
+        return sorted(zip(candidate_ids, scores), key=lambda pair: pair[1], reverse=True)
+
     def search(self, query: str, n_results: int = 5) -> list[dict]:
         embedding = self._model.encode(query).tolist()
         price_bound = _parse_price_bound(query)
@@ -78,7 +106,9 @@ class FurnitureRetriever:
         # Each path filters by price on its own side before fusion (rather than
         # fusing first and filtering after), so RRF never has a chance to pull
         # an over-budget item back into the results — the candidate pools it
-        # fuses over are already price-clean on both sides.
+        # fuses over are already price-clean on both sides. Reranking below
+        # only ever reorders this same price-clean candidate set, so it can't
+        # reintroduce an over-budget item either.
         dense_ranks, dense_metadata = self._dense_ranks(embedding, where)
         bm25_ranks, bm25_metadata = self._bm25_ranks(query, price_bound)
 
@@ -90,10 +120,16 @@ class FurnitureRetriever:
                 score += 1.0 / (RRF_K + bm25_ranks[item_id])
             return score
 
-        fused_ids = sorted(set(dense_ranks) | set(bm25_ranks), key=rrf_score, reverse=True)[:n_results]
+        fused_ids = sorted(set(dense_ranks) | set(bm25_ranks), key=rrf_score, reverse=True)
+
+        if self._rerank_enabled:
+            candidate_ids = fused_ids[:CANDIDATE_POOL_SIZE]
+            ranked = self._rerank(query, candidate_ids)[:n_results]
+        else:
+            ranked = [(item_id, rrf_score(item_id)) for item_id in fused_ids[:n_results]]
 
         items = []
-        for item_id in fused_ids:
+        for item_id, score in ranked:
             metadata = dense_metadata.get(item_id) or bm25_metadata[item_id]
-            items.append({**metadata, "relevance_score": round(rrf_score(item_id), 4)})
+            items.append({**metadata, "relevance_score": round(float(score), 4)})
         return items
