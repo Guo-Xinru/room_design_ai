@@ -13,22 +13,6 @@ AI-powered interior design assistant. Describe your room, get furniture recommen
 - **Image generation** *(in development)* — Pluggable backend: Claude text preview now, GPT Image 2 ready to swap in
 
 
-## RAG Evaluation
-
-Retrieval quality is tracked with a 50-query hand-labeled eval set (`eval/queries.jsonl`, `eval/run_eval.py`). Two cheap, non-algorithmic fixes were applied on top of the dense-only baseline: enriching the embedded text with colour/material words recovered from the product link (`enriched-text`), and parsing an explicit price bound out of the query to filter on `price` metadata (`price-filter`).
-
-| Version | Recall@5 | MRR@5 |
-|---|---|---|
-| baseline | 0.400 | 0.310 |
-| enriched-text | 0.480 | 0.325 |
-| price-filter | 0.560 | 0.463 |
-| cheap-wins (both) | 0.640 | 0.531 |
-
-The two fixes are largely orthogonal: `price-filter` accounts for almost all of the gain on constrained ("under $X") queries, `enriched-text` accounts for the gain on direct queries. Neither one moves vague/situational queries much (0.125 → 0.188) — that gap is a real retrieval-algorithm limitation (mapping a scenario description to the right category), not a missing-field problem, and will need hybrid search or reranking to close.
-
-Full per-type breakdowns are in `eval/results/*.json`.
-
-
 ## Getting Started
 
 ### Prerequisites
@@ -78,3 +62,18 @@ Open `http://localhost:3000`
 
 
 
+## RAG Evaluation
+
+Retrieval quality is tracked with a 50-query hand-labeled eval set (`eval/queries.jsonl`, `eval/run_eval.py`). Two cheap, non-algorithmic fixes were applied on top of the dense-only baseline: enriching the embedded text with colour/material words recovered from the product link (`enriched-text`), and parsing an explicit price bound out of the query to filter on `price` metadata (`price-filter`).
+
+| Version | Recall@5 | MRR@5 |
+|---|---|---|
+| baseline | 0.400 | 0.310 |
+| enriched-text | 0.480 | 0.325 |
+| price-filter | 0.560 | 0.463 |
+| cheap-wins (both) | 0.640 | 0.531 |
+| hybrid (+ BM25/RRF) | 0.680 | 0.561 |
+
+The two cheap-wins fixes are largely orthogonal: `price-filter` accounts for almost all of the gain on constrained ("under $X") queries, `enriched-text` accounts for the gain on direct queries. `hybrid` adds a BM25 sparse index fused with dense search via Reciprocal Rank Fusion (`retriever.py`, price filtering applied on both sides before fusion so constrained stays at 1.000). It lifts direct further (0.722 → 0.833, lexical overlap catches cases dense embeddings miss) but leaves vague/situational queries completely unmoved (0.188 → 0.188) — those queries don't share vocabulary with their correct answers at all, so neither dense nor sparse lexical matching can bridge the gap. Closing it will need reranking or query rewriting, not more retrieval paths.
+
+Full per-type breakdowns are in `eval/results/*.json`.
