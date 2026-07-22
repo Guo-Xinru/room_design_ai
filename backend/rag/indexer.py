@@ -3,6 +3,8 @@
 Run with: uv run python -m backend.rag.indexer
 """
 
+import re
+
 import kagglehub
 import chromadb
 from kagglehub import KaggleDatasetAdapter
@@ -11,6 +13,35 @@ from sentence_transformers import SentenceTransformer
 MODEL_NAME = "all-MiniLM-L6-v2"
 CHROMA_PATH = ".chroma"
 COLLECTION_NAME = "furniture"
+
+# IKEA's own transliteration for its product-name slugs (e.g. VITTSJÖ -> vittsjoe,
+# JÄRVFJÄLLET -> jaervfjaellet), needed so the name can be matched and stripped
+# out of the link slug below.
+_TRANSLITERATE = str.maketrans({"ö": "oe", "ä": "ae", "å": "a", "ü": "ue", "é": "e"})
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z]+", text.lower().translate(_TRANSLITERATE)))
+
+
+def extract_descriptor(name: str, short_description: str, link: str) -> str:
+    """Recover colour/material/fabric words from a product's link slug.
+
+    The source dataset has no dedicated colour column — the only place actual
+    colour names appear is in the IKEA product link, e.g.
+    ".../melltorp-table-white-s19011777/". The slug also repeats the product
+    name and type words already covered by `name` and `short_description`, so
+    we split it on "-" and drop any word already present in those two fields;
+    what's left is almost always the colour/material/fabric descriptor.
+    """
+    match = re.search(r"/([a-z0-9-]+)/?$", str(link).lower())
+    if not match:
+        return ""
+    slug = re.sub(r"-s?\d+$", "", match.group(1))
+
+    known_words = _words(name) | _words(short_description)
+    leftover = [w for w in slug.split("-") if w and not w.isdigit() and w not in known_words]
+    return " ".join(leftover)
 
 
 def main():
@@ -31,10 +62,8 @@ def main():
 
     ids, texts, metadatas = [], [], []
     for i, row in df.iterrows():
-        text = (
-            f"{row['name']} {row['category']} "
-            f"{row['short_description']} price:{row['price']}"
-        )
+        descriptor = extract_descriptor(row["name"], row["short_description"], row["link"])
+        text = f"{row['name']} {row['category']} {row['short_description']} {descriptor}".strip()
         metadata = {
             "name": str(row["name"]),
             "category": str(row["category"]),

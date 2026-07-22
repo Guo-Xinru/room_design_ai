@@ -1,0 +1,740 @@
+{
+  "label": "enriched-text",
+  "top_k": 5,
+  "overall": {
+    "n": 50,
+    "recall_at_5": 0.48,
+    "mrr_at_5": 0.3247,
+    "latency_ms_mean": 12.7,
+    "latency_ms_p50": 12.29,
+    "latency_ms_p95": 16.4
+  },
+  "by_type": {
+    "direct": {
+      "n": 18,
+      "recall_at_5": 0.7222,
+      "mrr_at_5": 0.5667,
+      "latency_ms_mean": 12.73,
+      "latency_ms_p50": 12.04,
+      "latency_ms_p95": 15.42
+    },
+    "constrained": {
+      "n": 16,
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.2521,
+      "latency_ms_mean": 12.14,
+      "latency_ms_p50": 11.64,
+      "latency_ms_p95": 14.93
+    },
+    "vague": {
+      "n": 16,
+      "recall_at_5": 0.1875,
+      "mrr_at_5": 0.125,
+      "latency_ms_mean": 13.21,
+      "latency_ms_p50": 12.82,
+      "latency_ms_p95": 16.4
+    }
+  },
+  "per_query": [
+    {
+      "qid": "q001",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.236500000653905,
+      "retrieved_ids": [
+        "90214308",
+        "30213076",
+        "9903014",
+        "80213074",
+        "19022808"
+      ]
+    },
+    {
+      "qid": "q002",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.2,
+      "latency_ms": 10.564500000327826,
+      "retrieved_ids": [
+        "89305205",
+        "49252119",
+        "99275627",
+        "428318",
+        "20336836"
+      ]
+    },
+    {
+      "qid": "q003",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.824699999328004,
+      "retrieved_ids": [
+        "79301788",
+        "29275715",
+        "79302721",
+        "29205534",
+        "19282924"
+      ]
+    },
+    {
+      "qid": "q004",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 14.432699999815668,
+      "retrieved_ids": [
+        "70451065",
+        "10469186",
+        "29278115",
+        "19285588",
+        "79256917"
+      ]
+    },
+    {
+      "qid": "q005",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 11.636499999440275,
+      "retrieved_ids": [
+        "69057522",
+        "19254209",
+        "39019701",
+        "79129986",
+        "19259631"
+      ]
+    },
+    {
+      "qid": "q006",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 12.037500000587897,
+      "retrieved_ids": [
+        "29287445",
+        "39287398",
+        "69287373",
+        "50275619",
+        "69281804"
+      ]
+    },
+    {
+      "qid": "q007",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.946200000034878,
+      "retrieved_ids": [
+        "69017828",
+        "9017831",
+        "49280042",
+        "29281066",
+        "30263844"
+      ]
+    },
+    {
+      "qid": "q008",
+      "type": "vague",
+      "recall_hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 13.15710000017134,
+      "retrieved_ids": [
+        "29184433",
+        "50282182",
+        "69184431",
+        "10322849",
+        "79184435"
+      ]
+    },
+    {
+      "qid": "q009",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 11.406699999497505,
+      "retrieved_ids": [
+        "90320097",
+        "80201740",
+        "39201026",
+        "50039552",
+        "19241537"
+      ]
+    },
+    {
+      "qid": "q010",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 11.329500001011183,
+      "retrieved_ids": [
+        "80222441",
+        "60217799",
+        "10255307",
+        "70273092",
+        "10219178"
+      ]
+    },
+    {
+      "qid": "q011",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.85609999972803,
+      "retrieved_ids": [
+        "89252202",
+        "9161569",
+        "19285927",
+        "19240750",
+        "59259752"
+      ]
+    },
+    {
+      "qid": "q012",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 11.48549999925308,
+      "retrieved_ids": [
+        "30417870",
+        "49248189",
+        "10382876",
+        "39298778",
+        "69298772"
+      ]
+    },
+    {
+      "qid": "q013",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 10.73759999962931,
+      "retrieved_ids": [
+        "39297458",
+        "59255706",
+        "19325457",
+        "29894377",
+        "30451067"
+      ]
+    },
+    {
+      "qid": "q014",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 11.490799999592127,
+      "retrieved_ids": [
+        "10434309",
+        "40266682",
+        "9299430",
+        "49254774",
+        "80398633"
+      ]
+    },
+    {
+      "qid": "q015",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 11.152700000820914,
+      "retrieved_ids": [
+        "10422504",
+        "19284796",
+        "9299661",
+        "50339206",
+        "39239816"
+      ]
+    },
+    {
+      "qid": "q016",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 10.618800000884221,
+      "retrieved_ids": [
+        "404204",
+        "90449905",
+        "80449901",
+        "90471519",
+        "20400276"
+      ]
+    },
+    {
+      "qid": "q017",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.931900000286987,
+      "retrieved_ids": [
+        "59255706",
+        "79254683",
+        "9256256",
+        "29193692",
+        "99254677"
+      ]
+    },
+    {
+      "qid": "q018",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 11.452799999460694,
+      "retrieved_ids": [
+        "9251824",
+        "19131652",
+        "49221321",
+        "79229212",
+        "69221320"
+      ]
+    },
+    {
+      "qid": "q019",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 11.872700000822078,
+      "retrieved_ids": [
+        "30439476",
+        "439468",
+        "40400478",
+        "50251270",
+        "80437234"
+      ]
+    },
+    {
+      "qid": "q020",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 11.02329999957874,
+      "retrieved_ids": [
+        "29128357",
+        "9325047",
+        "99096013",
+        "39227804",
+        "59094412"
+      ]
+    },
+    {
+      "qid": "q021",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.778799999068724,
+      "retrieved_ids": [
+        "49325371",
+        "49311492",
+        "10429987",
+        "90421906",
+        "79266110"
+      ]
+    },
+    {
+      "qid": "q022",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.818500000823406,
+      "retrieved_ids": [
+        "20320128",
+        "90349326",
+        "228705",
+        "60372276",
+        "69241097"
+      ]
+    },
+    {
+      "qid": "q023",
+      "type": "vague",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 12.823799999750918,
+      "retrieved_ids": [
+        "70305700",
+        "90229017",
+        "69304829",
+        "60102067",
+        "99157983"
+      ]
+    },
+    {
+      "qid": "q024",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 10.882499998842832,
+      "retrieved_ids": [
+        "69297230",
+        "9048413",
+        "39297255",
+        "59048415",
+        "39265481"
+      ]
+    },
+    {
+      "qid": "q025",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 12.379000001601526,
+      "retrieved_ids": [
+        "50339206",
+        "410747",
+        "39251926",
+        "70234185",
+        "80314704"
+      ]
+    },
+    {
+      "qid": "q026",
+      "type": "vague",
+      "recall_hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 10.450600000694976,
+      "retrieved_ids": [
+        "70418170",
+        "50339206",
+        "19216689",
+        "19217518",
+        "80314704"
+      ]
+    },
+    {
+      "qid": "q027",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 11.01560000097379,
+      "retrieved_ids": [
+        "40383737",
+        "50300666",
+        "59336374",
+        "29336356",
+        "242278"
+      ]
+    },
+    {
+      "qid": "q028",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.776500001156819,
+      "retrieved_ids": [
+        "50363729",
+        "40363621",
+        "70341005",
+        "40245840",
+        "245842"
+      ]
+    },
+    {
+      "qid": "q029",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.338700000327663,
+      "retrieved_ids": [
+        "298128",
+        "9903014",
+        "80213074",
+        "30236025",
+        "69261882"
+      ]
+    },
+    {
+      "qid": "q030",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 12.079999998604762,
+      "retrieved_ids": [
+        "20374277",
+        "20293714",
+        "90347167",
+        "60403602",
+        "70366784"
+      ]
+    },
+    {
+      "qid": "q031",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 10.370399999374058,
+      "retrieved_ids": [
+        "60305705",
+        "80391325",
+        "10391324",
+        "30403571",
+        "20229011"
+      ]
+    },
+    {
+      "qid": "q032",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.28859999901033,
+      "retrieved_ids": [
+        "400692",
+        "20228709",
+        "20400691",
+        "10448325",
+        "10362963"
+      ]
+    },
+    {
+      "qid": "q033",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 12.559299999338691,
+      "retrieved_ids": [
+        "69194005",
+        "79297545",
+        "40299890",
+        "59276266",
+        "59197981"
+      ]
+    },
+    {
+      "qid": "q034",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 12.674199999310076,
+      "retrieved_ids": [
+        "60245844",
+        "450088",
+        "20450087",
+        "40299890",
+        "90226797"
+      ]
+    },
+    {
+      "qid": "q035",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 12.960400001247763,
+      "retrieved_ids": [
+        "29291391",
+        "79291398",
+        "79205536",
+        "39301785",
+        "89291388"
+      ]
+    },
+    {
+      "qid": "q036",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 0.2,
+      "latency_ms": 12.953599998581922,
+      "retrieved_ids": [
+        "60441779",
+        "70441769",
+        "10441786",
+        "60248418",
+        "40365371"
+      ]
+    },
+    {
+      "qid": "q037",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 12.326800000664662,
+      "retrieved_ids": [
+        "70091412",
+        "80089239",
+        "95685100",
+        "20089242",
+        "30298023"
+      ]
+    },
+    {
+      "qid": "q038",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 14.256500000556116,
+      "retrieved_ids": [
+        "80342052",
+        "10243574",
+        "90287413",
+        "91415",
+        "40365371"
+      ]
+    },
+    {
+      "qid": "q039",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 14.377499999682186,
+      "retrieved_ids": [
+        "99335985",
+        "49297274",
+        "89297272",
+        "19297275",
+        "79241940"
+      ]
+    },
+    {
+      "qid": "q040",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 14.93289999962144,
+      "retrieved_ids": [
+        "70246089",
+        "10281354",
+        "121766",
+        "10122647",
+        "60400745"
+      ]
+    },
+    {
+      "qid": "q041",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 17.85780000136583,
+      "retrieved_ids": [
+        "58487",
+        "80334924",
+        "30240348",
+        "80035920",
+        "40201916"
+      ]
+    },
+    {
+      "qid": "q042",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 16.395299999203417,
+      "retrieved_ids": [
+        "99279588",
+        "29275715",
+        "319135",
+        "9305068",
+        "29221765"
+      ]
+    },
+    {
+      "qid": "q043",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 14.90650000050664,
+      "retrieved_ids": [
+        "20045205",
+        "70161320",
+        "50161321",
+        "79046038",
+        "60447776"
+      ]
+    },
+    {
+      "qid": "q044",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 15.050800000608433,
+      "retrieved_ids": [
+        "99228476",
+        "99228551",
+        "99228570",
+        "50171122",
+        "29228470"
+      ]
+    },
+    {
+      "qid": "q045",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 15.417900000102236,
+      "retrieved_ids": [
+        "9297129",
+        "99335985",
+        "19183815",
+        "80449901",
+        "30428982"
+      ]
+    },
+    {
+      "qid": "q046",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 14.188799999828916,
+      "retrieved_ids": [
+        "49259743",
+        "59259752",
+        "10422504",
+        "80417636",
+        "417635"
+      ]
+    },
+    {
+      "qid": "q047",
+      "type": "direct",
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 14.980900001319242,
+      "retrieved_ids": [
+        "70268811",
+        "79166399",
+        "70301537",
+        "30275861",
+        "9157261"
+      ]
+    },
+    {
+      "qid": "q048",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 16.80329999908281,
+      "retrieved_ids": [
+        "9184448",
+        "79320744",
+        "79320758",
+        "49320774",
+        "60192826"
+      ]
+    },
+    {
+      "qid": "q049",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 15.334100000472972,
+      "retrieved_ids": [
+        "39300856",
+        "9208029",
+        "70439728",
+        "9139724",
+        "79275119"
+      ]
+    },
+    {
+      "qid": "q050",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 15.632800001185387,
+      "retrieved_ids": [
+        "70367444",
+        "70299959",
+        "70221423",
+        "60416138",
+        "30236025"
+      ]
+    }
+  ]
+}
