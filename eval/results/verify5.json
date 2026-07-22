@@ -1,0 +1,110 @@
+{
+  "label": "verify5",
+  "top_k": 5,
+  "overall": {
+    "n": 5,
+    "recall_at_5": 0.2,
+    "mrr_at_5": 0.0667,
+    "latency_ms_mean": 98.41,
+    "latency_ms_p50": 19.13,
+    "latency_ms_p95": 418.84
+  },
+  "by_type": {
+    "direct": {
+      "n": 2,
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms_mean": 218.98,
+      "latency_ms_p50": 19.13,
+      "latency_ms_p95": 418.84
+    },
+    "constrained": {
+      "n": 2,
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.1667,
+      "latency_ms_mean": 16.9,
+      "latency_ms_p50": 15.44,
+      "latency_ms_p95": 18.35
+    },
+    "vague": {
+      "n": 1,
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms_mean": 20.31,
+      "latency_ms_p50": 20.31,
+      "latency_ms_p95": 20.31
+    }
+  },
+  "per_query": [
+    {
+      "qid": "q001",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 418.83599999982835,
+      "retrieved_ids": [
+        "89110934",
+        "90214308",
+        "60214183",
+        "70245339",
+        "59287929"
+      ]
+    },
+    {
+      "qid": "q002",
+      "type": "constrained",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 15.44229999944946,
+      "retrieved_ids": [
+        "90363553",
+        "89305205",
+        "70261150",
+        "99252541",
+        "40419982"
+      ]
+    },
+    {
+      "qid": "q003",
+      "type": "vague",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 20.30899999954272,
+      "retrieved_ids": [
+        "79301788",
+        "39184437",
+        "19286390",
+        "9384051",
+        "79302721"
+      ]
+    },
+    {
+      "qid": "q004",
+      "type": "direct",
+      "recall_hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 19.132499999614083,
+      "retrieved_ids": [
+        "9251961",
+        "9251956",
+        "40446985",
+        "339204",
+        "29278115"
+      ]
+    },
+    {
+      "qid": "q005",
+      "type": "constrained",
+      "recall_hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 18.353899999965506,
+      "retrieved_ids": [
+        "69057522",
+        "19254209",
+        "70395239",
+        "69277307",
+        "19287530"
+      ]
+    }
+  ]
+}
