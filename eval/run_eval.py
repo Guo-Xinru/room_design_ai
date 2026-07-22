@@ -119,6 +119,7 @@ def main():
 
     queries = load_queries(Path(args.queries))
     retriever = FurnitureRetriever()
+    retriever.search("warmup query to trigger lazy model/index loading", n_results=args.top_k)
     records = [evaluate_query(retriever, q, top_k=args.top_k) for q in queries]
 
     overall = summarize(records)

@@ -1,7 +1,15 @@
 {
   "permissions": {
     "allow": [
-      "Bash(uv add *)"
+      "Bash(uv add *)",
+      "Bash(git checkout *)",
+      "Bash(mkdir -p \"C:\\\\Users\\\\17438\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--project-RoomDesignAI-room-design-ai\\\\571825c0-749f-4e3d-840b-5431c2f310cb\\\\scratchpad\")",
+      "Bash(uv run *)",
+      "Bash(mv chroma_dump.jsonl \"C:\\\\Users\\\\17438\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--project-RoomDesignAI-room-design-ai\\\\571825c0-749f-4e3d-840b-5431c2f310cb\\\\scratchpad\\\\chroma_dump.jsonl\")",
+      "Bash(uv --project \"d:\\\\project\\\\RoomDesignAI\\\\room_design_ai\" run python filter.py \"r['category']=='Tables & desks' and 'white' in r['color_guess'] and r['width']<=80\" 15)"
+    ],
+    "additionalDirectories": [
+      "D:\\project\\RoomDesignAI\\room_design_ai"
     ]
   }
 }
