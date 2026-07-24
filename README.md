@@ -68,10 +68,10 @@ Retrieval quality is tracked with a 50-query hand-labeled eval set (`eval/querie
 
 | Version | Recall@5 | MRR@5 | latency mean |
 |---|---|---|---|
-| baseline | 0.400 | 0.310 | — |
+| baseline | 0.400 | 0.310 | 13.6ms |
 | enriched-text | 0.480 | 0.325 | — |
 | price-filter | 0.560 | 0.463 | — |
-| cheap-wins (both) | 0.640 | 0.531 | — |
+| cheap-wins (both) | 0.640 | 0.531 | 15.6ms |
 | hybrid (+ BM25/RRF) | 0.680 | 0.561 | 16.5ms |
 | rerank (cross-encoder, disabled by default) | 0.640 | 0.463 | 114.2ms |
 

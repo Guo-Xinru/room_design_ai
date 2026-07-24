@@ -29,6 +29,8 @@ class Claude:
         messages: list,
         system: str | None = None,
         temperature: float = 1.0,
+        tools: list[dict] | None = None,
+        tool_choice: dict | None = None,
     ) -> Message:
         params = {
             "model": self.model,
@@ -38,4 +40,8 @@ class Claude:
         }
         if system:
             params["system"] = system
+        if tools:
+            params["tools"] = tools
+        if tool_choice:
+            params["tool_choice"] = tool_choice
         return self.client.messages.create(**params)

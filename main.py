@@ -28,26 +28,9 @@ except Exception:
     _retriever = None
 
 
-def _build_rag_query(user_message: str, history: list) -> str:
-    """Build a richer retrieval query by appending recent user messages as context."""
-    parts = []
-    for msg in history[-6:]:
-        if msg["role"] != "user":
-            continue
-        content = msg["content"] if isinstance(msg["content"], str) else ""
-        if content.startswith("["):  # skip synthetic image-generation markers
-            continue
-        # strip prepended furniture context block, keep only the original message
-        if "User message: " in content:
-            content = content.split("User message: ", 1)[-1]
-        parts.append(content.strip())
-    parts.append(user_message)
-    return " ".join(parts[-3:])  # current + up to 2 prior user messages
-
-
 def _get_session(session_id: str) -> ConversationService:
     if session_id not in _sessions:
-        _sessions[session_id] = ConversationService(_claude)
+        _sessions[session_id] = ConversationService(_claude, retriever=_retriever)
     return _sessions[session_id]
 
 
@@ -75,16 +58,7 @@ def health():
 def chat(request: ChatRequest):
     service = _get_session(request.session_id)
     try:
-        furniture_context = None
-        if _retriever is not None:
-            rag_query = _build_rag_query(request.message, service.messages)
-            try:
-                furniture_context = _retriever.search(rag_query)
-            except Exception:
-                logger.warning("RAG search failed", exc_info=True)
-
-        response = service.chat(request.message, furniture_context=furniture_context)
-        return response
+        return service.chat(request.message)
     except json.JSONDecodeError:
         raise HTTPException(status_code=422, detail="Claude returned invalid JSON")
     except Exception as e:

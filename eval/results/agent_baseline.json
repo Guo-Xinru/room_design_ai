@@ -1,0 +1,362 @@
+{
+  "label": "agent_baseline",
+  "summary": {
+    "n": 15,
+    "decision_accuracy": 0.8667,
+    "min_calls_accuracy": 0.9091,
+    "keyword_accuracy": 0.9091,
+    "price_param_accuracy": 1.0,
+    "multi_call_recall": 1.0,
+    "latency_s_mean": 23.1,
+    "api_calls_mean": 2.0
+  },
+  "cases": [
+    {
+      "cid": "a001",
+      "note": "Direct furniture request, should search with catalog vocabulary for a bookcase/shelf.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "bookcase",
+        "shelf"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "bookcase bookshelf storage unit"
+      ],
+      "latency_s": 22.92,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a002",
+      "note": "Direct furniture request for a 3-seat sofa.",
+      "error": "JSONDecodeError: Expecting ',' delimiter: line 15 column 82 (char 542)",
+      "expect_tool_call": true,
+      "actual_tool_call": false,
+      "decision_correct": false,
+      "expect_min_calls": 1,
+      "actual_calls": 0,
+      "min_calls_met": false,
+      "expect_query_contains": [
+        "sofa"
+      ],
+      "keyword_hit": false,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": false,
+      "queries": [],
+      "latency_s": 22.71,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a003",
+      "note": "Direct furniture request for a wardrobe sized for a small bedroom.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "wardrobe"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "wardrobe small bedroom compact storage"
+      ],
+      "latency_s": 22.53,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a004",
+      "note": "Direct furniture request for a coffee table.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "coffee table"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "coffee table"
+      ],
+      "latency_s": 26.24,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a005",
+      "note": "Pure small talk / greeting, no furniture need expressed yet.",
+      "expect_tool_call": false,
+      "actual_tool_call": false,
+      "decision_correct": true,
+      "expect_min_calls": 0,
+      "actual_calls": 0,
+      "min_calls_met": true,
+      "expect_query_contains": [],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [],
+      "latency_s": 9.23,
+      "api_call_count": 1
+    },
+    {
+      "cid": "a006",
+      "note": "Asking about a design concept/style in the abstract, not a specific product to find.",
+      "error": "JSONDecodeError: Expecting ',' delimiter: line 5 column 113 (char 696)",
+      "expect_tool_call": false,
+      "actual_tool_call": false,
+      "decision_correct": false,
+      "expect_min_calls": 0,
+      "actual_calls": 0,
+      "min_calls_met": false,
+      "expect_query_contains": [],
+      "keyword_hit": false,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": false,
+      "queries": [],
+      "latency_s": 22.35,
+      "api_call_count": 1
+    },
+    {
+      "cid": "a007",
+      "note": "Second turn asks about the color of an already-recommended sofa, not a new search. Assertions apply to the last turn only.",
+      "expect_tool_call": false,
+      "actual_tool_call": false,
+      "decision_correct": true,
+      "expect_min_calls": 0,
+      "actual_calls": 0,
+      "min_calls_met": true,
+      "expect_query_contains": [],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [],
+      "latency_s": 38.54,
+      "api_call_count": 3
+    },
+    {
+      "cid": "a008",
+      "note": "Second turn asks about placement of an already-recommended desk, not a new search.",
+      "expect_tool_call": false,
+      "actual_tool_call": false,
+      "decision_correct": true,
+      "expect_min_calls": 0,
+      "actual_calls": 0,
+      "min_calls_met": true,
+      "expect_query_contains": [],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [],
+      "latency_s": 31.84,
+      "api_call_count": 3
+    },
+    {
+      "cid": "a009",
+      "note": "Explicitly names 2 distinct pieces, should trigger 2 separate searches (one per category).",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 2,
+      "actual_calls": 2,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "sofa",
+        "coffee table"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "sofa couch living room",
+        "coffee table living room"
+      ],
+      "latency_s": 25.63,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a010",
+      "note": "Explicitly names 2 distinct pieces (bed + wardrobe), should trigger 2 separate searches.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 2,
+      "actual_calls": 2,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "bed",
+        "wardrobe"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "bed frame double queen",
+        "wardrobe closet storage"
+      ],
+      "latency_s": 25.36,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a011",
+      "note": "Explicitly names 3 distinct pieces, should trigger 3 separate searches, one per category.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 3,
+      "actual_calls": 3,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "sofa",
+        "coffee table",
+        "tv"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [],
+      "price_ok": true,
+      "queries": [
+        "sofa couch living room",
+        "coffee table living room",
+        "TV bench media storage cabinet"
+      ],
+      "latency_s": 25.37,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a012",
+      "note": "Explicit numeric budget (100) for a dining chair.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "chair"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": 100,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [
+        100.0
+      ],
+      "price_ok": true,
+      "queries": [
+        "dining chair"
+      ],
+      "latency_s": 19.31,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a013",
+      "note": "Vague budget language ('a bit cheaper') for a desk, no explicit number — max_price should still resolve to some reasonable non-null ceiling.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "desk"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": null,
+      "expect_max_price_not_null": true,
+      "actual_max_prices": [
+        150.0
+      ],
+      "price_ok": true,
+      "queries": [
+        "desk writing table study"
+      ],
+      "latency_s": 17.98,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a014",
+      "note": "Explicit numeric budget (80) for a side table.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "side table"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": 80,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [
+        80.0
+      ],
+      "price_ok": true,
+      "queries": [
+        "side table end table"
+      ],
+      "latency_s": 18.14,
+      "api_call_count": 2
+    },
+    {
+      "cid": "a015",
+      "note": "Explicit numeric budget (100, written as '一百') for a bookcase/shelf.",
+      "expect_tool_call": true,
+      "actual_tool_call": true,
+      "decision_correct": true,
+      "expect_min_calls": 1,
+      "actual_calls": 1,
+      "min_calls_met": true,
+      "expect_query_contains": [
+        "bookcase",
+        "shelf"
+      ],
+      "keyword_hit": true,
+      "expect_max_price": 100,
+      "expect_max_price_not_null": false,
+      "actual_max_prices": [
+        100.0
+      ],
+      "price_ok": true,
+      "queries": [
+        "bookcase bookshelf storage unit"
+      ],
+      "latency_s": 18.42,
+      "api_call_count": 2
+    }
+  ]
+}
