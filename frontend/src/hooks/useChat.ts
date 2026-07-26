@@ -18,7 +18,20 @@ export const STYLE_PROMPTS: Record<StyleOption, string> = {
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
-  const [sessionId] = useState(() => crypto.randomUUID())
+  const [sessionId, setSessionId] = useState(() => crypto.randomUUID())
+  const [model, setModel] = useState<string | null>(null)
+
+  // Switching models starts a NEW conversation: a fresh session id and cleared
+  // history. Anthropic and Ollama use different message-line wire formats, so
+  // carrying history across a switch would send an invalid history to the new
+  // backend — the reset is deliberate (the backend enforces the same rule as a
+  // safety net via model_switched). No-op when the id is unchanged.
+  function selectModel(id: string) {
+    if (id === model) return
+    setSessionId(crypto.randomUUID())
+    setMessages([])
+    setModel(id)
+  }
 
   async function sendMessage(text: string) {
     const userMsg: Message = { role: 'user', content: text }
@@ -29,21 +42,27 @@ export function useChat() {
       const { data } = await axios.post<DesignResponse>(`${API}/chat`, {
         message: text,
         session_id: sessionId,
+        model,
       })
 
       const aiMsg: Message = {
         role: 'ai',
         content: data.response_text,
         designResponse: data,
+        model: data.model ?? model,
       }
       setMessages(prev => [...prev, aiMsg])
       return data
     } catch (err) {
-      const errMsg: Message = {
-        role: 'ai',
-        content: 'Something went wrong. Please try again.',
+      // Surface the backend's business-error detail (409 unavailable model,
+      // 503 backend unreachable) verbatim so the user sees a real reason
+      // instead of a generic failure.
+      let content = 'Something went wrong. Please try again.'
+      if (axios.isAxiosError(err)) {
+        const detail = err.response?.data?.detail
+        if (typeof detail === 'string') content = detail
       }
-      setMessages(prev => [...prev, errMsg])
+      setMessages(prev => [...prev, { role: 'ai', content }])
     } finally {
       setIsLoading(false)
     }
@@ -59,5 +78,5 @@ export function useChat() {
     setMessages(prev => [...prev, msg])
   }
 
-  return { messages, isLoading, sessionId, sendMessage, addLocalMessage, clearSession }
+  return { messages, isLoading, sessionId, model, selectModel, sendMessage, addLocalMessage, clearSession }
 }

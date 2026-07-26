@@ -22,3 +22,9 @@ class DesignResponse(BaseModel):
     image_result: str | None = None
     tool_calls: list[ToolCallRecord] = []
     used_fallback: bool = False
+    # App-filled transport metadata (like image_result / tool_calls above): the
+    # model id that actually answered this turn, and whether selecting a new
+    # model discarded the prior session and started a fresh conversation. Not
+    # produced by the model — set by the /chat handler.
+    model: str | None = None
+    model_switched: bool = False

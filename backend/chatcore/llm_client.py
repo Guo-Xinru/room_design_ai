@@ -37,7 +37,7 @@ from backend.chatcore.claude import Claude as AnthropicClient
 
 DEFAULT_MODELS = {
     "anthropic": "claude-sonnet-4-6",
-    "ollama": "gemma4:e2b",
+    "ollama": "lfm2.5",
 }
 
 
@@ -81,10 +81,14 @@ class LLMClient(Protocol):
     ) -> LLMResponse: ...
 
 
-def get_llm_client(model: str | None = None) -> LLMClient:
-    """Backend selected via LLM_BACKEND env var ("anthropic" default, or
-    "ollama"); model via LLM_MODEL, falling back to a per-backend default."""
-    backend = os.getenv("LLM_BACKEND", "anthropic")
+def get_llm_client(model: str | None = None, backend: str | None = None) -> LLMClient:
+    """Build an LLM client. `backend` selects the provider ("anthropic" or
+    "ollama"); when omitted it falls back to the LLM_BACKEND env var (default
+    "anthropic"), preserving existing env-driven callers. `model` likewise falls
+    back to LLM_MODEL and then a per-backend default. The explicit `backend`
+    argument lets a caller route a single request to a specific provider
+    (e.g. per-request model selection) without mutating process-global env."""
+    backend = backend or os.getenv("LLM_BACKEND", "anthropic")
     resolved_model = model or os.getenv("LLM_MODEL") or DEFAULT_MODELS.get(backend, DEFAULT_MODELS["anthropic"])
 
     if backend == "ollama":
