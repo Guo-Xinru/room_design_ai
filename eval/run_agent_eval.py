@@ -1,13 +1,16 @@
 """Conversation-level evaluation for the search_furniture tool-use loop.
 
 Unlike eval/run_eval.py (which evaluates FurnitureRetriever.search() directly),
-this drives real ConversationService.chat() calls through the Anthropic API to
-check whether Claude decides to call the tool at the right moments and fills
-its arguments sensibly. This costs real API calls, so cases are replayed once
-per run — no retries-until-it-looks-good.
+this drives real ConversationService.chat() calls through the configured LLM
+backend (Anthropic by default, or a local Ollama model via LLM_BACKEND=ollama)
+to check whether the model decides to call the tool at the right moments and
+fills its arguments sensibly. On the Anthropic backend this costs real API
+calls, so cases are replayed once per run — no retries-until-it-looks-good.
 
 Usage:
     uv run python -m eval.run_agent_eval --label agent_baseline
+    LLM_BACKEND=ollama LLM_MODEL=lfm2.5:latest \
+        uv run python -m eval.run_agent_eval --label agent-lfm2.5
 """
 
 import argparse
@@ -18,8 +21,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from backend.chatcore.claude import Claude
 from backend.chatcore.conversation import ConversationService
+from backend.chatcore.llm_client import get_llm_client
 from backend.rag.retriever import FurnitureRetriever
 
 EVAL_DIR = Path(__file__).parent
@@ -42,8 +45,8 @@ def load_cases(path: Path) -> list[dict]:
     return cases
 
 
-def run_case(claude: Claude, retriever, case: dict) -> dict:
-    service = ConversationService(claude, retriever=retriever)
+def run_case(client, retriever, case: dict) -> dict:
+    service = ConversationService(client, retriever=retriever)
 
     start = time.perf_counter()
     response = None
@@ -157,15 +160,28 @@ def summarize(records: list[dict]) -> dict:
     schema_failures = sum(1 for r in records if r["error"] is not None)
     fallback_count = sum(1 for r in records if r["used_fallback"] is True)
 
+    # Core metric for the local-model experiment: how often the model produced
+    # a schema-valid emit_design_response payload ON ITS OWN (used_fallback is
+    # False), i.e. WITHOUT the internal degrade path kicking in. Deliberately a
+    # separate rate from decision_accuracy / "didn't crash": a run can return a
+    # DesignResponse every time yet reach it via fallback each time. Denominator
+    # is all n cases, so an errored case (used_fallback None) counts as not-ok.
+    # This is a read-only aggregate of the existing per-record used_fallback
+    # flag — no scoring logic or case data is changed.
+    emit_schema_ok = sum(1 for r in records if r["used_fallback"] is False)
+    emit_schema_ok_rate = emit_schema_ok / n
+
     return {
         "n": n,
         "decision_accuracy": round(decision_acc, 4),
+        "emit_schema_ok_rate": round(emit_schema_ok_rate, 4),
         "min_calls_accuracy": round(min_calls_acc, 4) if min_calls_acc is not None else None,
         "keyword_accuracy": round(keyword_acc, 4) if keyword_acc is not None else None,
         "price_param_accuracy": round(price_acc, 4) if price_acc is not None else None,
         "multi_call_recall": round(multi_call_acc, 4) if multi_call_acc is not None else None,
         "schema_failures": schema_failures,
         "fallback_count": fallback_count,
+        "emit_schema_ok": emit_schema_ok,
         "latency_s_mean": round(sum(latencies) / n, 2),
         "api_calls_mean": round(sum(api_calls) / n, 2),
     }
@@ -200,12 +216,16 @@ def main():
 
     cases = load_cases(Path(args.cases))
 
-    claude = Claude(model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"))
+    # Backend-agnostic: LLM_BACKEND selects the provider (anthropic by default,
+    # or ollama for local models), LLM_MODEL picks the model. Routing through
+    # the factory (instead of the previously hardcoded Claude) is what lets the
+    # same eval, scoring untouched, run against local Ollama models.
+    client = get_llm_client(model=os.getenv("LLM_MODEL"))
     retriever = FurnitureRetriever()
 
     records = []
     for case in cases:
-        record = run_case(claude, retriever, case)
+        record = run_case(client, retriever, case)
         status = record.get("error") or ("OK" if record["decision_correct"] else "MISMATCH")
         print(f"  {record['cid']}: {status}")
         records.append(record)
