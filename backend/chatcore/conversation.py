@@ -37,6 +37,53 @@ Conversation:
 # confused model can't loop indefinitely on "configure my whole apartment".
 MAX_TOOL_ITERATIONS = 5
 
+# Tokens weaker (local) models emit as a stringified null instead of a real
+# JSON null in tool arguments — normalized to None so they aren't taken
+# literally as a price/category value.
+_NULL_LIKE = {"", "none", "null", "nil", "n/a", "undefined"}
+
+
+def _coerce_price(value) -> float | None:
+    """Coerce a model-supplied max_price into a float or None. Weaker models
+    hand back malformed values here — the string "None" instead of JSON null,
+    a numeric string, or garbage — and feeding those straight into
+    ToolCallRecord raises a ValidationError that would crash the whole turn.
+    Anything non-numeric degrades to None (no price bound) rather than raising."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped.lower() in _NULL_LIKE:
+            return None
+        try:
+            return float(stripped)
+        except ValueError:
+            return None
+    return None
+
+
+def _coerce_optional_str(value) -> str | None:
+    """Coerce a model-supplied optional string arg (e.g. category) to a real
+    str or None, mapping stringified nulls to None so they don't get taken
+    literally (e.g. the word 'None' folded into the search text)."""
+    if value is None:
+        return None
+    text = value if isinstance(value, str) else str(value)
+    if text.strip().lower() in _NULL_LIKE:
+        return None
+    return text
+
+
+def _coerce_str(value) -> str:
+    """Coerce a model-supplied required string arg (e.g. query) to a str, so a
+    non-string never reaches str.join in build_search_text or ToolCallRecord's
+    str field."""
+    if value is None:
+        return ""
+    return value if isinstance(value, str) else str(value)
+
 
 class ConversationService:
     def __init__(self, claude: Claude, retriever=None, compression_threshold: int = 10):
@@ -146,9 +193,13 @@ class ConversationService:
         return records
 
     def _search_furniture(self, tool_input: dict) -> tuple[list[dict], ToolCallRecord]:
-        query = tool_input.get("query", "")
-        max_price = tool_input.get("max_price")
-        category = tool_input.get("category")
+        # Coerce every field before it reaches build_search_text / ToolCallRecord:
+        # weaker local models supply malformed tool args (a stringified "None"
+        # for max_price, a non-string query/category), and an unguarded value
+        # here raises out of the agentic turn (→ 500) instead of degrading.
+        query = _coerce_str(tool_input.get("query", ""))
+        max_price = _coerce_price(tool_input.get("max_price"))
+        category = _coerce_optional_str(tool_input.get("category"))
 
         search_text = build_search_text(query, max_price, category)
         results = self.retriever.search(search_text, n_results=5)

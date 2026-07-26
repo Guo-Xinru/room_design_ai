@@ -67,7 +67,12 @@ class OllamaClient:
         text = "\n".join(block.text for block in message.content if block.type == "text")
         tool_use_blocks = [block for block in message.content if block.type == "tool_use"]
 
-        entry = {"role": "assistant", "content": text or None}
+        # Empty string, not None: an assistant message with content=None and no
+        # tool_calls is rejected by Ollama (400 "invalid message content type:
+        # <nil>"), and a None content also breaks conversation.py's compression
+        # (_extract_text iterates content). "" is valid in both cases and is a
+        # no-op when tool_calls are present.
+        entry = {"role": "assistant", "content": text or ""}
         if tool_use_blocks:
             entry["tool_calls"] = [
                 {
