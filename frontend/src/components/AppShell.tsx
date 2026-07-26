@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Screen, StyleOption } from '@/types'
+import { Screen } from '@/types'
 import LandingScreen from './LandingScreen'
 import OnboardScreen from './OnboardScreen'
 import EditorScreen from './editor/EditorScreen'
@@ -9,8 +9,7 @@ import EditorScreen from './editor/EditorScreen'
 export default function AppShell() {
   const [screen, setScreen] = useState<Screen>('landing')
   const [roomImage, setRoomImage] = useState<File | null>(null)
-  const [selectedStyle, setSelectedStyle] = useState<StyleOption | null>(null)
-  const [customStyleText, setCustomStyleText] = useState('')
+  const [initialQuery, setInitialQuery] = useState('')
 
   if (screen === 'landing') {
     return <LandingScreen onStart={() => setScreen('onboard')} />
@@ -20,21 +19,14 @@ export default function AppShell() {
     return (
       <OnboardScreen
         onBack={() => setScreen('landing')}
-        onContinue={(image, style, custom) => {
+        onContinue={(image, query) => {
           setRoomImage(image)
-          setSelectedStyle(style)
-          setCustomStyleText(custom)
+          setInitialQuery(query)
           setScreen('editor')
         }}
       />
     )
   }
 
-  return (
-    <EditorScreen
-      roomImage={roomImage}
-      selectedStyle={selectedStyle!}
-      customStyleText={customStyleText}
-    />
-  )
+  return <EditorScreen roomImage={roomImage} initialQuery={initialQuery} />
 }

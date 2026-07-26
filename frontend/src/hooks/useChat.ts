@@ -2,18 +2,9 @@
 
 import { useState } from 'react'
 import axios from 'axios'
-import { DesignResponse, Message, StyleOption } from '@/types'
+import { DesignResponse, Message } from '@/types'
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
-
-export const STYLE_PROMPTS: Record<StyleOption, string> = {
-  Scandinavian: 'I want a Scandinavian style redesign. Clean lines, natural materials, neutral colors with wood accents.',
-  Modern: 'I want a modern style redesign. Minimalist, sleek surfaces, monochrome palette with bold accents.',
-  Industrial: 'I want an industrial style redesign. Exposed materials, metal accents, raw textures.',
-  Japandi: 'I want a Japandi style redesign. Japanese minimalism meets Scandinavian warmth, natural materials.',
-  Bohemian: 'I want a Bohemian style redesign. Eclectic, colorful, layered textures and plants.',
-  Custom: '',
-}
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])

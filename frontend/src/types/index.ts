@@ -34,12 +34,4 @@ export interface Message {
   model?: string | null
 }
 
-export type StyleOption =
-  | 'Scandinavian'
-  | 'Modern'
-  | 'Industrial'
-  | 'Japandi'
-  | 'Bohemian'
-  | 'Custom'
-
 export type Screen = 'landing' | 'onboard' | 'editor'

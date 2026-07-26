@@ -12,6 +12,7 @@ from backend.chatcore import model_catalog
 from backend.chatcore.conversation import ConversationService
 from backend.chatcore.llm_client import get_llm_client
 from backend.chatcore.schemas import DesignResponse
+from backend.chatcore.text_cleanup import clean_response_text
 from backend.image_gen import get_image_generator
 
 load_dotenv()
@@ -121,6 +122,9 @@ def chat(request: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+    # Display-layer cleanup of the bubble text only (never the structured
+    # fields): normalize literal escape sequences a local model emitted as text.
+    result.response_text = clean_response_text(result.response_text)
     result.model = request.model
     result.model_switched = switched
     return result

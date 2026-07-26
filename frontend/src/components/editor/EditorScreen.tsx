@@ -1,19 +1,18 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { FurnitureItem, StyleOption } from '@/types'
-import { useChat, STYLE_PROMPTS } from '@/hooks/useChat'
+import { FurnitureItem } from '@/types'
+import { useChat } from '@/hooks/useChat'
 import { useModels } from '@/hooks/useModels'
 import ImagePanel from './ImagePanel'
 import ChatPanel from './ChatPanel'
 
 interface Props {
   roomImage: File | null
-  selectedStyle: StyleOption
-  customStyleText: string
+  initialQuery: string
 }
 
-export default function EditorScreen({ roomImage, selectedStyle, customStyleText }: Props) {
+export default function EditorScreen({ roomImage, initialQuery }: Props) {
   const { models, loading: modelsLoading, error: modelsError } = useModels()
   const { messages, isLoading, model, selectModel, sendMessage, addLocalMessage } = useChat()
   const initialSent = useRef(false)
@@ -26,13 +25,12 @@ export default function EditorScreen({ roomImage, selectedStyle, customStyleText
     if (firstAvailable) selectModel(firstAvailable.id)
   }, [models, model, selectModel])
 
-  // Send the opening style prompt only once a model is actually selected, so
-  // the first turn is routed to a real backend rather than the default null.
+  // Send the onboard-built query as the opening message, once a model is
+  // actually selected so the first turn routes to a real backend.
   useEffect(() => {
     if (initialSent.current || !model) return
     initialSent.current = true
-    const prompt = selectedStyle === 'Custom' ? customStyleText : STYLE_PROMPTS[selectedStyle]
-    if (prompt) sendMessage(prompt)
+    if (initialQuery) sendMessage(initialQuery)
   }, [model]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleAddFurniture(item: FurnitureItem, imagePrompt: string) {
