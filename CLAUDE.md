@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Language
+
+- Conversation: Chinese (中文)
+- Code, comments, variable names, commits: English
+
 ## Package Manager
 
 This project uses `uv`. Always use `uv` commands, never `pip` directly.
@@ -61,21 +66,21 @@ Phase 1 complete. Phase 2 (image generation) is next.
 
 ### Progress
 
-| Module | File | Status |
-|---|---|---|
-| Claude client wrapper | `backend/chatcore/claude.py` | Done |
-| Pydantic schemas | `backend/chatcore/schemas.py` | Done |
-| Multi-turn conversation + auto history compression | `backend/chatcore/conversation.py` | Done |
-| FastAPI app + multi-session management | `main.py` | Done |
-| Image generation | `backend/image_gen.py` | Pending (Phase 2) |
-| Frontend | `frontend/` | Pending |
+| Module                                             | File                               | Status            |
+| -------------------------------------------------- | ---------------------------------- | ----------------- |
+| Claude client wrapper                              | `backend/chatcore/claude.py`       | Done              |
+| Pydantic schemas                                   | `backend/chatcore/schemas.py`      | Done              |
+| Multi-turn conversation + auto history compression | `backend/chatcore/conversation.py` | Done              |
+| FastAPI app + multi-session management             | `main.py`                          | Done              |
+| Image generation                                   | `backend/image_gen.py`             | Pending (Phase 2) |
+| Frontend                                           | `frontend/`                        | Pending           |
 
 ### API Endpoints
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/health` | Liveness check |
-| `POST` | `/chat` | Send a message, returns `DesignResponse` |
+| Method   | Path                 | Description                              |
+| -------- | -------------------- | ---------------------------------------- |
+| `GET`    | `/health`            | Liveness check                           |
+| `POST`   | `/chat`              | Send a message, returns `DesignResponse` |
 | `DELETE` | `/chat/{session_id}` | Clear conversation history for a session |
 
 #### POST /chat request body
@@ -91,7 +96,9 @@ Phase 1 complete. Phase 2 (image generation) is next.
 
 ```json
 {
-  "furniture_recommendations": [{"name": "...", "description": "...", "reason": "..."}],
+  "furniture_recommendations": [
+    { "name": "...", "description": "...", "reason": "..." }
+  ],
   "layout_suggestions": "...",
   "image_prompt": "...",
   "response_text": "..."

@@ -7,8 +7,8 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from backend.chatcore.claude import Claude
 from backend.chatcore.conversation import ConversationService
+from backend.chatcore.llm_client import get_llm_client
 from backend.chatcore.schemas import DesignResponse
 from backend.image_gen import get_image_generator
 
@@ -16,7 +16,11 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-_claude = Claude(model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"))
+# LLM_BACKEND defaults to "anthropic" (see get_llm_client), so existing
+# behavior is unchanged unless LLM_BACKEND=ollama is set. CLAUDE_MODEL is kept
+# as a backend-specific override for compatibility with existing configs;
+# LLM_MODEL works for either backend.
+_claude = get_llm_client(model=os.getenv("CLAUDE_MODEL"))
 _sessions: dict[str, ConversationService] = {}
 _image_generator = get_image_generator()
 
